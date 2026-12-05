@@ -14,6 +14,7 @@ import sys
 from datetime import date
 
 from sprintsync.config import ConfigError, load_config
+from sprintsync.device_status import get_interface_status
 from sprintsync.formatter import build_standup
 from sprintsync.trello_client import TrelloError, get_backlog
 from sprintsync.webex_client import WebexError, send_message
@@ -31,10 +32,22 @@ def fetch_backlog(config):
     return get_backlog(config["TRELLO_BOARD_ID"], config["TRELLO_KEY"], config["TRELLO_TOKEN"])
 
 
+def fetch_device_status(config):
+    """Return interface status over NETCONF, or None if no device is configured."""
+    if not config.get("NETCONF_HOST"):
+        return None
+    return get_interface_status(
+        config["NETCONF_HOST"],
+        config["NETCONF_PORT"],
+        config["NETCONF_USER"],
+        config["NETCONF_PASS"],
+    )
+
+
 def run_standup(config, today=None):
     """Build the stand-up from Trello and post it to Webex. Return the message ID."""
     backlog = fetch_backlog(config)
-    message = build_standup(backlog, today or date.today())
+    message = build_standup(backlog, today or date.today(), fetch_device_status(config))
     return send_message(message, config["WEBEX_BOT_TOKEN"], config["WEBEX_ROOM_ID"])
 
 
