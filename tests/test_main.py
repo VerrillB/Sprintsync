@@ -96,3 +96,29 @@ def test_main_missing_config_returns_error(mock_config, capsys):
 def test_main_trello_error_returns_error(mock_config, mock_backlog, capsys):
     assert cli.main(["--backlog"]) == 1
     assert "404" in capsys.readouterr().out
+
+
+@patch("sprintsync.main.get_interface_status")
+def test_fetch_device_status_skipped_without_host(mock_status):
+    assert cli.fetch_device_status(CONFIG) is None
+    mock_status.assert_not_called()
+
+
+@patch("sprintsync.main.get_interface_status", return_value=[("GigabitEthernet1", "up")])
+def test_fetch_device_status_with_host(mock_status):
+    config = dict(CONFIG, NETCONF_HOST="h", NETCONF_PORT="830",
+                  NETCONF_USER="u", NETCONF_PASS="p")
+    assert cli.fetch_device_status(config) == [("GigabitEthernet1", "up")]
+    mock_status.assert_called_once_with("h", "830", "u", "p")
+
+
+@patch("sprintsync.main.send_message", return_value="msg1")
+@patch("sprintsync.main.get_interface_status", return_value=[("GigabitEthernet1", "up")])
+@patch("sprintsync.main.get_backlog", return_value=BACKLOG)
+def test_run_standup_includes_device_status(mock_backlog, mock_status, mock_send):
+    config = dict(CONFIG, NETCONF_HOST="h", NETCONF_PORT="830",
+                  NETCONF_USER="u", NETCONF_PASS="p")
+    cli.run_standup(config, today=date(2026, 12, 5))
+    message = mock_send.call_args.args[0]
+    assert "**Device status**" in message
+    assert "- GigabitEthernet1: up" in message
