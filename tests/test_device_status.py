@@ -56,3 +56,15 @@ def test_get_interface_status_success(mock_connect):
 def test_get_interface_status_unreachable(mock_connect, capsys):
     assert device_status.get_interface_status("host", 830, "user", "pass") == []
     assert "could not read device status" in capsys.readouterr().out
+
+
+def test_parse_interfaces_skips_interface_without_status():
+    xml = """
+<data xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <interfaces-state xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+    <interface><name>GigabitEthernet1</name><oper-status>up</oper-status></interface>
+    <interface><name>GigabitEthernet4</name></interface>
+  </interfaces-state>
+</data>
+"""
+    assert device_status.parse_interfaces(xml) == [("GigabitEthernet1", "up")]
