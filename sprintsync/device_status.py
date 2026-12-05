@@ -26,14 +26,15 @@ STATE_FILTER = """
 def parse_interfaces(xml_text, prefixes=INTERFACE_PREFIXES):
     """Return (name, oper-status) pairs from a NETCONF reply.
 
-    Only interfaces whose names start with one of the prefixes are kept.
+    Only physical interfaces whose names start with one of the prefixes are kept.
+    Subinterfaces such as GigabitEthernet2.100 are skipped.
     """
     root = ET.fromstring(xml_text)
     results = []
     for interface in root.iterfind(".//{*}interface"):
         name = interface.findtext("{*}name")
         status = interface.findtext("{*}oper-status")
-        if name and status and name.startswith(prefixes):
+        if name and status and name.startswith(prefixes) and "." not in name:
             results.append((name, status))
     return results
 

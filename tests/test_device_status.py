@@ -9,6 +9,7 @@ REPLY = """
   <interfaces-state xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
     <interface><name>GigabitEthernet1</name><oper-status>up</oper-status></interface>
     <interface><name>GigabitEthernet2</name><oper-status>down</oper-status></interface>
+    <interface><name>GigabitEthernet2.100</name><oper-status>up</oper-status></interface>
     <interface><name>Loopback100</name><oper-status>up</oper-status></interface>
   </interfaces-state>
 </data>
@@ -24,7 +25,7 @@ def fake_session(xml_text):
     return context, session
 
 
-def test_parse_interfaces_keeps_gigabit_only():
+def test_parse_interfaces_keeps_physical_gigabit_only():
     assert device_status.parse_interfaces(REPLY) == [
         ("GigabitEthernet1", "up"),
         ("GigabitEthernet2", "down"),
