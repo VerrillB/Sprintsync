@@ -28,6 +28,7 @@ def test_load_config_missing_value_raises(monkeypatch):
         config.load_config(env_file="does-not-exist.env")
     assert "TRELLO_KEY" in str(error.value)
 
+
 def test_load_config_strips_spaces_and_newlines(monkeypatch):
     for name, value in ALL_SET.items():
         monkeypatch.setenv(name, value)
