@@ -6,12 +6,12 @@ SprintSync reads the team's Trello backlog through the Trello REST API and posts
 
 ## Team
 
-| Member | Scrum role | Module |
-| --- | --- | --- |
-| Verrill M. Bargola | Scrum Leader | `main.py`, repository |
-| Abraham Y. Ileto | Developer | `trello_client.py`, `device_status.py` |
+| Member                  | Scrum role    | Module                                                          |
+| ----------------------- | ------------- | --------------------------------------------------------------- |
+| Verrill M. Bargola      | Scrum Leader  | `main.py`, repository                                           |
+| Abraham Y. Ileto        | Developer     | `trello_client.py`, `device_status.py`                          |
 | John Reymond G. Pascual | Developer, QA | `config.py`, `webex_client.py`, `notify.py`, tests, Jenkinsfile |
-| Albert John C. Vendiola | Recorder | `formatter.py`, README |
+| Albert John C. Vendiola | Recorder      | `formatter.py`, README                                          |
 
 ## Project structure
 
@@ -75,7 +75,9 @@ NETCONF_USER=your_sandbox_username
 NETCONF_PASS=your_sandbox_password
 
 Notes:
+
 - The login comes from the Cisco DevNet Catalyst 8000v Always-On sandbox and changes when the reservation is relaunched.
 - Only physical GigabitEthernet interfaces are shown. Subinterfaces such as GigabitEthernet2.100 are skipped because other sandbox users create them.
 - If the device cannot be reached or the login fails, the stand-up still posts and shows "Device unreachable".
 - In Jenkins, the same login is stored as the credentials netconf-user and netconf-pass.
+  Live CI demo run: December 10, 2026.
